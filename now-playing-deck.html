@@ -26,7 +26,7 @@ main{width:100%;max-width:680px;display:grid;gap:18px;justify-items:center}
 .unit{display:none;width:100%}
 .unit.swap{animation:swap .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes swap{from{opacity:0;transform:translateY(34px) scale(.96)}}
-body[data-theme=cass] #u-cass,body[data-theme=bb] #u-bb,body[data-theme=crt] #u-crt,body[data-theme=star] #u-star{display:block}
+body[data-theme=cass] #u-cass,body[data-theme=bb] #u-bb,body[data-theme=crt] #u-crt,body[data-theme=star] #u-star,body[data-theme=vinyl] #u-vinyl,body[data-theme=term] #u-term{display:block}
 #u-cass{max-width:460px}#u-bb{max-width:680px}.knobs .t-time{white-space:nowrap}#u-crt{max-width:520px}
 .tw{overflow:hidden;white-space:nowrap}
 .tw span{display:inline-block}
@@ -133,6 +133,42 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:#0000}
 @media (max-width:700px),(pointer:coarse){.amb i{filter:blur(40px)}.amb i+i,.amb::after{display:none}}
 .tag{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;font-size:1.15rem;letter-spacing:.18em;color:#fff;opacity:.4;pointer-events:none}
 @media (hover:hover) and (pointer:fine){button{font-size:1.1rem;padding:3px 12px;background:#ffffff12}}
+/* EJECT */
+@keyframes ejc{0%{transform:rotate(-1.2deg)}30%{transform:translateY(-30px) rotate(-1.2deg) scale(1.03)}60%{transform:translateY(90px) rotate(8deg) scale(.9);opacity:0}61%{transform:translateY(-60px) rotate(-6deg) scale(.95);opacity:0}100%{transform:rotate(-1.2deg);opacity:1}}
+.ej .shell{animation:ejc .9s cubic-bezier(.4,0,.2,1)}
+@keyframes ejd{0%{transform:none}35%{transform:translateY(-14px)}60%{transform:translateY(60px);opacity:0}61%{transform:translateY(-30px);opacity:0}100%{transform:none;opacity:1}}
+.ej .door{animation:ejd .8s cubic-bezier(.4,0,.2,1)}
+/* VINYL */
+#u-vinyl{max-width:420px;text-align:center}
+.deckv{position:relative;width:330px;height:300px;margin:6px auto 16px;border-radius:14px;background:linear-gradient(160deg,#2b2320,#17110f);box-shadow:0 20px 60px -12px var(--a1),0 14px 26px #000a,inset 0 2px 0 #ffffff1c}
+.disc{position:absolute;left:14px;top:14px;width:272px;height:272px}
+.rec{position:relative;width:100%;height:100%;border-radius:50%;background:repeating-radial-gradient(#0a0a0a 0 2px,#161616 2px 3px);box-shadow:0 0 0 2px #000,0 8px 20px #000c;display:grid;place-items:center;animation:spin 1.8s linear infinite paused}
+.rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff0 0 20%,#ffffff1a 25%,#fff0 30% 70%,#ffffff1a 75%,#fff0 80%)}
+.rec img{width:38%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 5px #000}
+.playing .rec{animation-play-state:running}
+@keyframes vsw{0%{transform:none}40%{transform:translateX(-130%) rotate(-40deg);opacity:0}41%{transform:translateX(130%);opacity:0}100%{transform:none;opacity:1}}
+.ej .disc{animation:vsw .9s cubic-bezier(.4,0,.2,1)}
+.arm{position:absolute;right:26px;top:22px;width:10px;height:178px;transform-origin:5px 8px;transform:rotate(-16deg);transition:transform .9s ease}
+.playing .arm{transform:rotate(calc(10deg + var(--arm,0deg)))}
+.arm i{display:block;width:6px;height:100%;margin:0 auto;border-radius:3px;background:linear-gradient(90deg,#9aa0aa,#e8ebf0,#8b909a)}
+.arm::before{content:"";position:absolute;left:-7px;top:-6px;width:24px;height:24px;border-radius:50%;background:radial-gradient(#d9dde3,#5b606a);box-shadow:0 2px 6px #000a}
+.arm::after{content:"";position:absolute;left:-1px;bottom:-8px;width:16px;height:22px;border-radius:3px;background:#222;box-shadow:inset 0 0 0 2px #555}
+.vtx .tw{font-size:2rem;letter-spacing:.05em}.vtx .t-artist{opacity:.7;font-size:1.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vtx .t-time{opacity:.55;font-size:1.25rem;margin-top:6px}
+/* TERMINAL */
+#u-term{max-width:520px}
+.term{border-radius:10px;background:#050a07;border:1px solid #1d4d2e;box-shadow:0 0 50px -12px #19ff7a66,0 18px 40px #000a;font-size:1.45rem;color:#5dff9b;text-shadow:0 0 6px #19ff7a88;overflow:hidden;text-align:left}
+.tbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0c1a12;border-bottom:1px solid #1d4d2e;font-size:1.1rem;color:#3fbf72}
+.tbar i{width:10px;height:10px;border-radius:50%;background:#1d4d2e}.tbar span{margin-left:8px}
+.tbody{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.tline{white-space:nowrap}.tline.row{display:flex;gap:14px;align-items:center}.tcol{min-width:0;flex:1}
+.term img{width:76px;height:76px;object-fit:cover;filter:grayscale(1) sepia(1) hue-rotate(75deg) saturate(3) contrast(1.2);image-rendering:pixelated;border:1px solid #1d4d2e}
+.term .t-artist{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term .cur{animation:blk 1s steps(1) infinite}@keyframes blk{50%{opacity:0}}
+@keyframes typ{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.ej .tline{animation:typ .7s steps(32) both}
+/* LYRICS */
+#lyr{min-height:2.6em;max-width:560px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.5rem;line-height:1.2;text-shadow:0 0 12px var(--a1);transition:opacity .35s;padding:0 10px}
+#lyr.off{display:none}
 </style>
 </head>
 <body data-theme="cass">
@@ -190,19 +226,37 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:#0000}
       </div><div class="tvfoot">▮▮ VCR</div></div>
     </div>
     <!-- stargaze -->
+    <div class="unit" id="u-vinyl">
+      <div class="deckv"><div class="disc"><div class="rec"><img class="t-art art0" alt="Album art"></div></div><div class="arm"><i></i></div></div>
+      <div class="vtx"><div class="tw"><span class="t-title">Insert tape</span></div><div class="t-artist"></div><div class="t-time"></div></div>
+    </div>
+    <div class="unit" id="u-term">
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>insane@deck ~ now_playing</span></div>
+        <div class="tbody">
+          <div class="tline">$ now_playing --live</div>
+          <div class="tline row"><img class="t-art art0" alt="Album art"><div class="tcol"><div class="tw"><span class="t-title">Insert tape</span></div><div class="t-artist"></div></div></div>
+          <div class="tline">[<span class="t-bar">░░░░░░░░░░░░░░</span>] <span class="t-time"></span></div>
+          <div class="tline">device: <span class="t-dev"></span></div>
+          <div class="tline">status: <span class="t-st">IDLE</span> <span class="cur">█</span></div>
+        </div></div>
+    </div>
     <div class="unit" id="u-star">
       <div class="orb"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rg" cx="60" cy="60" r="56"/><circle class="rp t-ring" cx="60" cy="60" r="56" pathLength="100"/></svg><img class="t-art art0" alt="Album art"></div>
       <div class="stx"><div class="tw"><span class="t-title">Insert tape</span></div><div class="t-artist"></div><div class="t-time"></div></div>
     </div>
   </div>
 
+  <div id="lyr" aria-hidden="true"></div>
   <p class="msg" id="msg" role="status"></p>
   <div class="ui" id="ui" hidden>
     <button data-t="cass" aria-pressed="true">Cassette</button>
     <button data-t="bb" aria-pressed="false">Boombox</button>
     <button data-t="crt" aria-pressed="false">CRT</button>
     <button data-t="star" aria-pressed="false">Stargaze</button>
+    <button data-t="vinyl" aria-pressed="false">Vinyl</button>
+    <button data-t="term" aria-pressed="false">Terminal</button>
     <button id="nx" aria-label="Next track">Next ⏭</button>
+    <button id="ly" aria-pressed="true">Lyrics</button>
     <button id="fs">Fullscreen</button>
     <button id="out">Disconnect</button>
   </div>
@@ -317,28 +371,39 @@ function render(){
     const first = trackId === undefined;
     trackId = id;
     seed = id ? [...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7) : 0;
-    setTitle(st ? st.title : "Insert tape");
-    $$(".t-artist").forEach(e => e.textContent = st ? st.artist : "Press play on any Spotify device");
-    const url = st && st.art ? st.art : "";
-    $$(".t-art").forEach(i => i.src = url || BLANK);
-    document.body.style.setProperty("--art", url ? `url("${url}")` : "none");
-    if(url) palette(url);
-    document.title = st ? st.title + " – " + st.artist : "Now Playing";
-    if(!first) $$(".unit").forEach(u => { u.classList.remove("swap"); void u.offsetWidth; u.classList.add("swap"); });
+    const th = document.body.dataset.theme, d = !first && ["cass","bb","vinyl"].includes(th) ? 450 : 0;
+    const apply = () => {
+      setTitle(st ? st.title : "Insert tape");
+      $$(".t-artist").forEach(e => e.textContent = st ? st.artist : "Press play on any Spotify device");
+      const url = st && st.art ? st.art : "";
+      $$(".t-art").forEach(i => i.src = url || BLANK);
+      document.body.style.setProperty("--art", url ? `url("${url}")` : "none");
+      if(url) palette(url);
+      document.title = st ? st.title + " – " + st.artist : "Now Playing";
+      loadLyrics(st ? st.title : "", st ? (st.artist || "").split(",")[0] : "", st ? st.dur : 0);
+    };
+    d ? setTimeout(apply, d) : apply();
+    if(!first){ const ej = ["cass","bb","vinyl","term"].includes(th); $$(".unit").forEach(u => { u.classList.remove("swap","ej"); void u.offsetWidth; u.classList.add(ej ? "ej" : "swap"); }); }
   }
   document.body.classList.toggle("playing", !!(st && st.playing));
   $$(".t-dev").forEach(e => e.textContent = st && st.dev ? st.dev : "no device");
+  $$(".t-st").forEach(e => e.textContent = !st ? "IDLE" : st.playing ? "PLAYING" : "PAUSED");
   tick();
 }
-const TT = [...$$(".t-time")], TP = [...$$(".t-prog")], TR = [...$$(".t-ring")];
+const TT = [...$$(".t-time")], TP = [...$$(".t-prog")], TR = [...$$(".t-ring")], TB = [...$$(".t-bar")];
 function tick(){
   const pos = getPos(), dur = st ? st.dur : 0, p = dur ? pos/dur : 0, dk = $("deck").style;
+  dk.setProperty("--arm", (p*22).toFixed(1) + "deg");
   dk.setProperty("--pl", (46 + 46*(1-p)).toFixed(1) + "px");
   dk.setProperty("--pr", (46 + 46*p).toFixed(1) + "px");
   const t = (!st ? "■" : st.playing ? "▶" : "▮▮") + " " + fmt(pos) + " / " + fmt(dur);
   TT.forEach(e => { if(e.textContent !== t) e.textContent = t; });
   TP.forEach(e => e.style.transform = `scaleX(${p})`);
   TR.forEach(e => e.style.strokeDashoffset = 100 - p*100);
+  const n = Math.round(p*14), bar = "█".repeat(n) + "░".repeat(14-n);
+  TB.forEach(e => { if(e.textContent !== bar) e.textContent = bar; });
+  if(LR.length){ const ms = pos + 150; let i = -1; for(let k = 0; k < LR.length && LR[k].t <= ms; k++) i = k;
+    if(i !== li){ li = i; const e = $("lyr"); e.style.opacity = 0; setTimeout(() => { e.textContent = i >= 0 ? (LR[i].s || "♪") : ""; e.style.opacity = 1; }, 120); } }
 }
 
 /* ---- simulated visualiser (Spotify no longer exposes audio analysis to new apps) ---- */
@@ -392,7 +457,7 @@ function fit(){
   const u = $("u-" + document.body.dataset.theme), cs = getComputedStyle(document.body);
   d.style.transform = "none"; d.style.marginBottom = "0";
   const h = d.offsetHeight, w = u.offsetWidth, px = parseFloat(cs.paddingLeft), py = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-  const ah = innerHeight - py - $("ui").offsetHeight - $("msg").offsetHeight - 90;
+  const ah = innerHeight - py - $("ui").offsetHeight - $("msg").offsetHeight - $("lyr").offsetHeight - 90;
   curK = Math.max(.5, Math.min(1.1, (innerWidth - px*2)/w, ah/h));
   d.style.transformOrigin = "top center"; d.style.transform = `scale(${curK})`; d.style.marginBottom = (h*(curK-1)) + "px";
 }
@@ -403,6 +468,24 @@ async function next(){
     if(r.ok){ $("msg").textContent = ""; clearTimeout(pollT); pollT = setTimeout(poll, 700); }
     else $("msg").textContent = r.status === 403 ? "Next needs Spotify Premium." : r.status === 404 ? "No active Spotify device." : "Next failed (" + r.status + ").";
   }catch(e){ $("msg").textContent = "Couldn't skip. Check your connection."; }
+}
+
+/* ---- synced lyrics (LRCLIB) ---- */
+let LR = [], li = -1, lyrOn = LS.get("lyr") !== "0";
+async function loadLyrics(t, a, d){
+  LR = []; li = -1; $("lyr").textContent = ""; const mine = trackId;
+  if(!lyrOn || !t) return;
+  try{
+    const j = await (await fetch("https://lrclib.net/api/search?" + new URLSearchParams({track_name:t, artist_name:a}))).json();
+    const c = j.filter(x => x.syncedLyrics), m = c.find(x => Math.abs(x.duration - d/1000) <= 3) || c[0];
+    if(!m || trackId !== mine) return;
+    LR = m.syncedLyrics.split("\n").map(l => { const k = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); return k ? {t:(+k[1]*60 + +k[2])*1000, s:k[3]} : null; }).filter(Boolean);
+  }catch(e){}
+}
+function toggleLyrics(){
+  lyrOn = !lyrOn; LS.set("lyr", lyrOn ? "1" : "0"); $("ly").setAttribute("aria-pressed", String(lyrOn)); $("lyr").classList.toggle("off", !lyrOn);
+  if(lyrOn && st) loadLyrics(st.title, (st.artist || "").split(",")[0], st.dur); else { LR = []; $("lyr").textContent = ""; }
+  fit();
 }
 
 /* ---- ui ---- */
@@ -429,7 +512,8 @@ async function init(){
   $("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen || (()=>{})).call(document.documentElement);
   document.addEventListener("keydown", e => {
     if(e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if(e.key==="t"){ const o=["cass","bb","crt","star"]; setTheme(o[(o.indexOf(document.body.dataset.theme)+1)%4]); }
+    if(e.key==="t"){ const o=["cass","bb","crt","star","vinyl","term"]; setTheme(o[(o.indexOf(document.body.dataset.theme)+1)%6]); }
+    if(e.key==="l") toggleLyrics();
     if(e.key==="n") next();
   });
   ["mousemove","touchstart","keydown"].forEach(ev => addEventListener(ev, wake, {passive:true}));
@@ -443,7 +527,7 @@ async function init(){
   if(LS.get("rt") || LS.get("at")){
     $("deck").hidden = false; $("ui").hidden = false;
     $$(".t-art").forEach(i => i.src = BLANK);
-    $("nx").onclick = next; sizeSky();
+    $("nx").onclick = next; $("ly").onclick = toggleLyrics; $("ly").setAttribute("aria-pressed", String(lyrOn)); $("lyr").classList.toggle("off", !lyrOn); sizeSky();
     setTheme(LS.get("theme") || "cass");
     tick(); setInterval(tick, 250); frame(); poll(); wake(); lock();
     addEventListener("click", lock, {once:true});
