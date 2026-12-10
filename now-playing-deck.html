@@ -123,8 +123,8 @@ body[data-theme=star] #sky{display:block}body[data-theme=star] .amb{visibility:h
 .stx .t-artist{font-size:1.5rem;opacity:.7;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stx .t-time{margin-top:8px;font-size:1.3rem;opacity:.55}
 /* custom cursor (desktop) */
-#cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid var(--a1);border-radius:50%;pointer-events:none;z-index:99;opacity:0;mix-blend-mode:screen;transition:width .2s,height .2s,margin .2s,background .2s,opacity .3s}
-#cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--a2);box-shadow:0 0 10px var(--a2)}
+#cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid var(--a1);border-radius:50%;pointer-events:none;z-index:99;opacity:0;will-change:transform;transition:width .2s,height .2s,margin .2s,background .2s,opacity .3s}
+#cdot{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--a2);box-shadow:0 0 10px var(--a2);pointer-events:none;z-index:100;opacity:0;will-change:transform}#cdot.on{opacity:1}body.idle #cdot{opacity:0}
 #cur.on{opacity:1}#cur.hv{width:56px;height:56px;margin:-28px 0 0 -28px;background:#ffffff14}
 body.cc,body.cc *{cursor:none!important}
 
@@ -189,7 +189,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}
 </head>
 <body data-theme="cass">
 <div class="amb" aria-hidden="true"><i></i><i></i></div>
-<canvas id="sky" aria-hidden="true"></canvas><div id="cur" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas><div id="cur" aria-hidden="true"></div><div id="cdot" aria-hidden="true"></div>
 <footer class="tag">/Made by INSANE</footer>
 <main>
   <header id="hud">
@@ -536,10 +536,10 @@ async function init(){
   if(!document.documentElement.requestFullscreen) $("fs").hidden = true;
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { sizeSky(); setTitle(curTitle); fit(); }, 150); });
   if(matchMedia("(hover:hover) and (pointer:fine)").matches){
-    document.body.classList.add("cc"); const c = $("cur"); let mx = 0, my = 0, x = 0, y = 0;
-    addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; c.classList.add("on"); c.classList.toggle("hv", !!e.target.closest("button,input")); });
-    document.addEventListener("mouseleave", () => c.classList.remove("on"));
-    (function m(){ x += (mx-x)*.22; y += (my-y)*.22; c.style.transform = `translate(${x}px,${y}px)`; requestAnimationFrame(m); })();
+    document.body.classList.add("cc"); const c = $("cur"), dot = $("cdot"); let mx = 0, my = 0, x = 0, y = 0;
+    addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; c.classList.add("on"); dot.classList.add("on"); dot.style.transform = `translate(${mx}px,${my}px)`; c.classList.toggle("hv", !!e.target.closest("button,input")); });
+    document.addEventListener("mouseleave", () => { c.classList.remove("on"); dot.classList.remove("on"); });
+    (function m(){ x += (mx-x)*.6; y += (my-y)*.6; c.style.transform = `translate(${x}px,${y}px)`; requestAnimationFrame(m); })();
   }
   $("go").onclick = login; $("out").onclick = logout; $("nameBtn").onclick = editName; $("who").textContent = displayName(); $("nameInput").value = LS.get("displayName") || ""; updateClock(); setInterval(updateClock, 5000); $("who").onclick = editName;
   $$("[data-t]").forEach(b => b.onclick = () => setTheme(b.dataset.t));
