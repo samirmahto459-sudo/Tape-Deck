@@ -26,7 +26,7 @@ main{width:100%;max-width:680px;display:grid;gap:18px;justify-items:center}
 .unit{display:none;width:100%}
 .unit.swap{animation:swap .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes swap{from{opacity:0;transform:translateY(34px) scale(.96)}}
-body[data-theme=cass] #u-cass,body[data-theme=bb] #u-bb,body[data-theme=crt] #u-crt,body[data-theme=star] #u-star,body[data-theme=vinyl] #u-vinyl,body[data-theme=term] #u-term{display:block}
+body[data-theme=cass] #u-cass,body[data-theme=bb] #u-bb,body[data-theme=crt] #u-crt,body[data-theme=star] #u-star,body[data-theme=vinyl] #u-vinyl,body[data-theme=term] #u-term,body[data-theme=storm] #u-storm{display:block}
 #u-cass{max-width:460px}#u-bb{max-width:680px}.knobs .t-time{white-space:nowrap}#u-crt{max-width:520px}
 .tw{overflow:hidden;white-space:nowrap}
 .tw span{display:inline-block}
@@ -185,11 +185,27 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:#0000}
 #lyr b{max-width:100%;font-weight:400;font-size:1.75rem;text-shadow:0 0 14px var(--a1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}
 @media (max-width:420px){#localClock{font-size:2.8rem}.tr button{width:42px;height:42px}#hud{justify-content:center}}
+/* STORM */
+#storm,#flash,#stormvid{display:none}
+body[data-theme=storm] #storm,body[data-theme=storm] #flash,body.hasvid[data-theme=storm] #stormvid{display:block}
+#storm{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 50% 25%,#142036,#03050a 75%)}
+body.hasvid #storm{background:none}
+#stormvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.5) contrast(1.15) saturate(.6)}
+#flash{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#bcd3ff;opacity:0;mix-blend-mode:screen}
+body[data-theme=storm]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,#0000 40%,#000d 120%)}
+body[data-theme=storm] .amb{visibility:hidden}
+body[data-theme=storm] #lyr{display:none}
+body[data-theme=storm] main{min-height:calc(100dvh - 100px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px}
+body[data-theme=storm] #deck{margin-bottom:auto}
+body[data-theme=storm] #msg{margin-top:auto}
+#u-storm{max-width:420px;text-align:center}
+#u-storm .tw{font-size:1.6rem}#u-storm .t-artist{font-size:1.2rem;opacity:.7}#u-storm .t-time{font-size:1.1rem;opacity:.55}
 </style>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body data-theme="cass">
 <div class="amb" aria-hidden="true"><i></i><i></i></div>
-<canvas id="sky" aria-hidden="true"></canvas><div id="cur" aria-hidden="true"></div><div id="cdot" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="storm" aria-hidden="true"></canvas><video id="stormvid" muted loop playsinline preload="none" aria-hidden="true"></video><div id="flash" aria-hidden="true"></div><div id="cur" aria-hidden="true"></div><div id="cdot" aria-hidden="true"></div>
 <footer class="tag">/Made by INSANE</footer>
 <main>
   <header id="hud">
@@ -261,6 +277,9 @@ body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}
           <div class="tline">status: <span class="t-st">IDLE</span> <span class="cur">█</span></div>
         </div></div>
     </div>
+    <div class="unit" id="u-storm">
+      <div class="stx"><div class="tw"><span class="t-title">Insert tape</span></div><div class="t-artist"></div><div class="t-time"></div></div>
+    </div>
     <div class="unit" id="u-star">
       <div class="orb"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rg" cx="60" cy="60" r="56"/><circle class="rp t-ring" cx="60" cy="60" r="56" pathLength="100"/></svg><img class="t-art art0" alt="Album art"></div>
       <div class="stx"><div class="tw"><span class="t-title">Insert tape</span></div><div class="t-artist"></div><div class="t-time"></div></div>
@@ -276,6 +295,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}
     <button data-t="star" aria-pressed="false">Stargaze</button>
     <button data-t="vinyl" aria-pressed="false">Vinyl</button>
     <button data-t="term" aria-pressed="false">Terminal</button>
+    <button data-t="storm" aria-pressed="false">Storm</button>
     <button id="ly" aria-pressed="true">Lyrics</button>
     <button id="nameBtn">Name</button>
     <button id="fs">Fullscreen</button>
@@ -445,6 +465,7 @@ function frame(){
   }
   SPK.forEach(e => e.style.setProperty("--b", beat.toFixed(3)));
   if(document.body.dataset.theme === "star") drawSky(performance.now()/1e3, beat, play);
+  else if(document.body.dataset.theme === "storm") stormTick(performance.now()/1e3, beat, play);
   EQ.forEach(c => {
     if(!c.offsetParent) return;
     const dpr = (devicePixelRatio || 1) * curK, w = c.clientWidth*dpr, h = c.clientHeight*dpr;
@@ -495,6 +516,114 @@ async function next(){
   }catch(e){ $("msg").textContent = "Couldn't skip. Check your connection."; }
 }
 
+/* ---- thunderstorm 3D ---- */
+const SP = 14; let S = null, sOn = false;
+const hsh = i => ((i*2654435761) >>> 0)/4294967296;
+function stormStart(retry){
+  if(!window.THREE){
+    if(!retry){ setTimeout(() => { if(document.body.dataset.theme === "storm") stormStart(1); }, 2000); return; }
+    $("msg").textContent = "Storm theme needs internet for 3D. Switched back."; setTheme("cass"); return;
+  }
+  if(!S) stormInit();
+  sOn = true; stormResize();
+  const v = $("stormvid");
+  if(!v.dataset.tried){ v.dataset.tried = "1"; v.src = "storm.mp4"; v.onloadeddata = () => { v.play().catch(() => {}); document.body.classList.add("hasvid"); }; v.onerror = () => v.removeAttribute("src"); }
+}
+function stormStop(){ sOn = false; }
+function stormResize(){
+  if(!S) return; const a = innerWidth/innerHeight;
+  S.r.setSize(innerWidth, innerHeight, false); S.cam.aspect = a; S.cam.fov = a < 1 ? 82 : 65; S.cam.updateProjectionMatrix();
+}
+function stormInit(){
+  const T = THREE, mob = matchMedia("(pointer:coarse)").matches || innerWidth < 700;
+  const r = new T.WebGLRenderer({canvas:$("storm"), alpha:true, antialias:false, powerPreference:"high-performance"});
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, mob ? 1 : 1.5)); r.setClearColor(0x000000, 0);
+  const sc = new T.Scene(); sc.fog = new T.FogExp2(0x070b14, .03);
+  const cam = new T.PerspectiveCamera(65, 1, .1, 220);
+  const mk = (n, f) => { const c = document.createElement("canvas"); c.width = c.height = n; f(c.getContext("2d"), n); return new T.CanvasTexture(c); };
+  const cloudTex = mk(256, (g, n) => { for(let i = 0; i < 14; i++){ const x = n*(.2 + .6*Math.random()), y = n*(.3 + .4*Math.random()), rr = n*(.15 + .2*Math.random()), q = g.createRadialGradient(x,y,0,x,y,rr); q.addColorStop(0,"rgba(255,255,255,.35)"); q.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0,0,n,n); } });
+  const glowTex = mk(128, (g, n) => { const q = g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); q.addColorStop(0,"rgba(255,255,255,1)"); q.addColorStop(.3,"rgba(160,190,255,.35)"); q.addColorStop(1,"rgba(120,160,255,0)"); g.fillStyle = q; g.fillRect(0,0,n,n); });
+  const clouds = Array.from({length: mob ? 14 : 28}, () => { const s = new T.Sprite(new T.SpriteMaterial({map:cloudTex, color:0x0e1627, transparent:true, opacity:.55, depthWrite:false, fog:false})); s.scale.set(60 + Math.random()*50, 30 + Math.random()*20, 1); s.position.set((Math.random()-.5)*110, 12 + Math.random()*12, -Math.random()*110); sc.add(s); return s; });
+  const N = mob ? 600 : 1600, rp = new Float32Array(N*6), drops = Array.from({length:N}, () => ({x:(Math.random()-.5)*50, y:Math.random()*30 - 8, z:-Math.random()*60, v:22 + Math.random()*14}));
+  const rg = new T.BufferGeometry(); rg.setAttribute("position", new T.BufferAttribute(rp, 3));
+  const rain = new T.LineSegments(rg, new T.LineBasicMaterial({color:0x9db8e8, transparent:true, opacity:.32, fog:true})); rain.frustumCulled = false; sc.add(rain);
+  S = {T, r, sc, cam, clouds, drops, rp, rg, glowTex, bolts:[], lines:[], fl:0, next:0, last:0, lastT:0, mx:0, my:0, cx:0, cy:0, camZ:0, init:0, ref:null, track:null, nm:"", tmp:new T.Vector3(),
+       dark:new T.Color(0x070b14), lit:new T.Color(0x35507f), cd:new T.Color(0x0e1627), cl:new T.Color(0x6f94d6), flEl:$("flash"), rm:matchMedia("(prefers-reduced-motion:reduce)").matches};
+  addEventListener("pointermove", e => { S.mx = e.clientX/innerWidth*2 - 1; S.my = -(e.clientY/innerHeight*2 - 1); });
+  addEventListener("pointerdown", e => { if(sOn && !e.target.closest("button,input")) strike(S.mx, S.my); });
+}
+function stormLines(){
+  if(LR.length) return LR.map(l => ({t:l.t, s:l.s || "♪", m:null}));
+  const n = (st && st.dur) || 60000, it = st ? [st.title, st.artist] : ["Waiting for music"], c = Math.max(4, Math.floor(n/15000));
+  return Array.from({length:c}, (_, i) => ({t:i*n/c, s:i < it.length ? it[i] : "♪", m:null}));
+}
+function dropLine(l){ if(!l.m) return; S.sc.remove(l.m); l.m.material.map.dispose(); l.m.material.dispose(); l.m.geometry.dispose(); l.m = null; }
+function lineMesh(L, i){
+  const T = S.T, c = document.createElement("canvas"); c.width = 1024; c.height = 160; const g = c.getContext("2d");
+  let fs = 96; g.font = fs + "px VT323, monospace"; const w = g.measureText(L.s).width; if(w > 960) fs = Math.floor(fs*960/w);
+  g.font = fs + "px VT323, monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = A1; g.shadowBlur = 28; g.fillStyle = "#fff"; g.fillText(L.s, 512, 84); g.fillText(L.s, 512, 84);
+  const m = new T.Mesh(new T.PlaneGeometry(9, 9*160/1024), new T.MeshBasicMaterial({map:new T.CanvasTexture(c), transparent:true, depthWrite:false, fog:true})), side = hsh(i) > .5 ? 1 : -1;
+  m.scale.setScalar(Math.min(1, 2*8*Math.tan(S.cam.fov*Math.PI/360)*S.cam.aspect*.85/9));
+  m.userData = {bx:side*(1.2 + hsh(i+7)*2.6)*Math.min(1, S.cam.aspect), by:(hsh(i+3) - .5)*1.6, ox:0, oy:0};
+  m.position.set(m.userData.bx, m.userData.by, -i*SP); m.rotation.y = -side*.12; S.sc.add(m); return m;
+}
+function strike(nx, ny){
+  if(!S) return; const T = S.T, cam = S.cam; let x, z;
+  if(nx === undefined){ x = cam.position.x + (Math.random()-.5)*60; z = S.camZ - 16 - Math.random()*60; }
+  else { const v = new T.Vector3(nx, ny, .5).unproject(cam).sub(cam.position).normalize(), k = 32/Math.max(.2, -v.z); x = cam.position.x + v.x*k; z = cam.position.z + v.z*k; }
+  const mat = new T.LineBasicMaterial({color:0xdce9ff, transparent:true, blending:T.AdditiveBlending, fog:false, depthWrite:false}), grp = new T.Group();
+  const path = (x0, y0, z0, y1, w) => { const p = []; let px = x0, py = y0, pz = z0; while(py > y1){ p.push(px, py, pz); py -= 1 + Math.random()*1.6; px += (Math.random()-.5)*w; pz += (Math.random()-.5)*w*.4; } p.push(px, y1, pz); return p; };
+  const add = p => { const gm = new T.BufferGeometry(); gm.setAttribute("position", new T.Float32BufferAttribute(p, 3)); grp.add(new T.Line(gm, mat)); };
+  const main = path(x, 26, z, -5, 2.6);
+  [[0,0],[.16,0],[-.16,0],[0,.16],[.08,.08]].forEach(([a, b]) => add(main.map((v, j) => v + (j%3 === 0 ? a : j%3 === 1 ? b : 0))));
+  for(let b = 0; b < 3; b++){ const j = 3*(2 + Math.floor(Math.random()*(main.length/3 - 5))); add(path(main[j], main[j+1], main[j+2], main[j+1] - 8 - Math.random()*6, 3.2)); }
+  const sp = new T.Sprite(new T.SpriteMaterial({map:S.glowTex, blending:T.AdditiveBlending, transparent:true, depthWrite:false, fog:false, opacity:.5}));
+  sp.scale.set(34, 34, 1); sp.position.set(x, 8, z); grp.add(sp); S.sc.add(grp); S.bolts.push({grp, mat, sp, born:S.lastT, life:.7}); S.fl = 1; S.last = S.lastT;
+}
+function stormTick(t, beat, play){
+  if(!sOn || !S) return;
+  const {cam, sc} = S, dt = Math.min(.05, t - (S.lastT || t)); S.lastT = t;
+  if(S.ref !== LR || S.track !== trackId || (!LR.length && S.nm !== (st ? st.title : ""))){ S.lines.forEach(dropLine); S.lines = stormLines(); S.ref = LR; S.track = trackId; S.nm = st ? st.title : ""; }
+  const L = S.lines, n = L.length, pos = getPos(); let i = -1;
+  while(i + 1 < n && L[i+1].t <= pos) i++;
+  const t0 = i < 0 ? 0 : L[i].t, t1 = i + 1 < n ? L[i+1].t : Math.max((st && st.dur) || 0, t0 + 6000);
+  const fr = Math.min(1, Math.max(0, (pos - t0)/Math.max(1, t1 - t0))), q = Math.min(1, Math.max(0, (fr - .6)/.4)), e = q*q*(3 - 2*q);
+  const tz = -i*SP + 8 - e*SP - 1.2*fr*(1 - e);
+  if(!S.init){ S.camZ = tz; S.init = 1; }
+  S.camZ += (tz - S.camZ)*Math.min(1, dt*5);
+  S.cx += (S.mx - S.cx)*Math.min(1, dt*4); S.cy += (S.my - S.cy)*Math.min(1, dt*4);
+  const sh = S.rm ? 0 : .012 + S.fl*.05;
+  cam.position.set(S.cx*.9 + Math.sin(t*.3)*.25 + (Math.random()-.5)*sh, S.cy*.4 + (Math.random()-.5)*sh, S.camZ);
+  cam.rotation.set(S.cy*.12, -S.cx*.25, Math.sin(t*.2)*.01);
+  const lo = Math.max(0, i - 2), hi = Math.min(n - 1, i + 9);
+  for(let k = 0; k < n; k++){
+    const l = L[k]; if(k < lo || k > hi){ dropLine(l); continue; }
+    if(!l.m) l.m = lineMesh(l, k);
+    const m = l.m, u = m.userData, d = S.camZ - m.position.z;
+    let a = d < 1.4 ? Math.max(0, (d + .4)/1.8) : 1; a *= Math.min(1, Math.max(0, (46 - d)/16));
+    m.material.opacity = a*(k === i ? 1 : .62); m.material.color.setScalar(1 + S.fl*.8);
+    S.tmp.set(u.bx, u.by, m.position.z).project(cam);
+    let tx = 0, ty = 0;
+    if(S.tmp.z < 1){ const dx = S.tmp.x - S.mx, dy = S.tmp.y - S.my, dd = Math.hypot(dx, dy); if(dd < .5){ const f = 1 - dd/.5; tx = dx/(dd + .01)*f*1.2; ty = dy/(dd + .01)*f*1.2; } }
+    u.ox += (tx - u.ox)*.12; u.oy += (ty - u.oy)*.12; m.position.x = u.bx + u.ox; m.position.y = u.by + u.oy;
+  }
+  S.clouds.forEach(c => { if(c.position.z > S.camZ + 20 || c.position.z < S.camZ - 140){ c.position.z = S.camZ - 40 - Math.random()*90; c.position.x = (Math.random()-.5)*110; } c.material.color.copy(S.cd).lerp(S.cl, Math.min(1, S.fl)); });
+  let mf = 0;
+  S.bolts = S.bolts.filter(b => {
+    const a = (S.lastT - b.born)/b.life;
+    if(a >= 1){ sc.remove(b.grp); b.grp.traverse(o => { if(o.geometry) o.geometry.dispose(); }); b.mat.dispose(); b.sp.material.dispose(); return false; }
+    const f = (a < .12 || (a > .2 && a < .3)) ? 1 : Math.max(0, 1 - a)*.6; b.mat.opacity = f; b.sp.material.opacity = f*.5; mf = Math.max(mf, f); return true;
+  });
+  S.fl = Math.max(S.fl*Math.pow(.015, dt), mf*.9);
+  if(t > S.next){ strike(); S.next = t + 2.2 + Math.random()*5.5; }
+  else if(play && beat > .97 && t - S.last > 2.4 && Math.random() < .2) strike();
+  sc.fog.color.copy(S.dark).lerp(S.lit, Math.min(1, S.fl*.7)); S.flEl.style.opacity = (S.fl*.12).toFixed(3);
+  const {drops, rp, rg} = S; let k = 0;
+  for(const d of drops){ d.y -= d.v*dt; if(d.y < -8){ d.y = 22; d.x = (Math.random()-.5)*50; } if(d.z > S.camZ + 4) d.z -= 64; else if(d.z < S.camZ - 60) d.z += 64;
+    rp[k++] = d.x; rp[k++] = d.y; rp[k++] = d.z; rp[k++] = d.x + .04; rp[k++] = d.y - .9; rp[k++] = d.z + .08; }
+  rg.attributes.position.needsUpdate = true; S.r.render(sc, cam);
+}
+
 /* ---- synced lyrics (LRCLIB) ---- */
 let LR = [], li = -1, lyrOn = LS.get("lyr") !== "0";
 function setLy(p, c, n){ $("lp").textContent = p; $("lc").textContent = c; $("ln").textContent = n; }
@@ -527,6 +656,7 @@ function setTheme(n){
   document.body.dataset.theme = n; LS.set("theme", n);
   $$("[data-t]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === n)));
   setTitle(curTitle); fit();
+  if(n === "storm") stormStart(); else stormStop();
 }
 let idleT;
 function wake(){ document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(()=>document.body.classList.add("idle"), 4000); }
@@ -534,7 +664,7 @@ async function init(){
   const q = new URLSearchParams(location.search), code = q.get("code");
   $("redir").textContent = REDIRECT;
   if(!document.documentElement.requestFullscreen) $("fs").hidden = true;
-  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { sizeSky(); setTitle(curTitle); fit(); }, 150); });
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { sizeSky(); stormResize(); setTitle(curTitle); fit(); }, 150); });
   if(matchMedia("(hover:hover) and (pointer:fine)").matches){
     document.body.classList.add("cc"); const c = $("cur"), dot = $("cdot"); let mx = 0, my = 0, x = 0, y = 0;
     addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; c.classList.add("on"); dot.classList.add("on"); dot.style.transform = `translate(${mx}px,${my}px)`; c.classList.toggle("hv", !!e.target.closest("button,input")); });
@@ -546,7 +676,7 @@ async function init(){
   $("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen || (()=>{})).call(document.documentElement);
   document.addEventListener("keydown", e => {
     if(e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if(e.key==="t"){ const o=["cass","bb","crt","star","vinyl","term"]; setTheme(o[(o.indexOf(document.body.dataset.theme)+1)%6]); }
+    if(e.key==="t"){ const o=["cass","bb","crt","star","vinyl","term","storm"]; setTheme(o[(o.indexOf(document.body.dataset.theme)+1)%7]); }
     if(e.key==="l") toggleLyrics();
     if(e.key==="n") next();
     if(e.key==="p") $("pv").click();
