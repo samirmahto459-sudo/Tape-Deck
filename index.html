@@ -8,7 +8,7 @@
 <title>Now Playing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=VT323&family=Bungee&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=VT323&family=Bungee&family=Poppins:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
 @property --a1{syntax:"<color>";inherits:true;initial-value:#ff4d8d}@property --a2{syntax:"<color>";inherits:true;initial-value:#20c4d8}
 :root{--a1:#ff4d8d;--a2:#20c4d8;--ink:#1d2330;--lcd:#7dff9a;--glass:#ffffff12;--glass-border:#ffffff2c}
@@ -200,6 +200,10 @@ body[data-theme=storm] #deck{margin-bottom:auto}
 body[data-theme=storm] #msg{margin-top:auto}
 #u-storm{max-width:420px;text-align:center}
 #u-storm .tw{font-size:1.6rem}#u-storm .t-artist{font-size:1.2rem;opacity:.7}#u-storm .t-time{font-size:1.1rem;opacity:.55}
+/* LYRICS FONT: italic, English + Hindi */
+#lyr{font-family:"Poppins","Noto Sans Devanagari","Hind",sans-serif;font-style:italic;font-weight:500}
+#lyr span{font-size:1rem}
+#lyr b{font-size:1.4rem;font-weight:500;line-height:1.3}
 </style>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -526,6 +530,7 @@ function stormStart(retry){
   }
   if(!S) stormInit();
   sOn = true; stormResize();
+  if(document.fonts){ document.fonts.load("italic 500 40px Poppins"); document.fonts.load("italic 500 40px Poppins", "अआकखग"); document.fonts.ready.then(() => { if(S) S.ref = null; }); }
   const v = $("stormvid");
   if(!v.dataset.tried){ v.dataset.tried = "1"; v.src = "storm.mp4"; v.onloadeddata = () => { v.play().catch(() => {}); document.body.classList.add("hasvid"); }; v.onerror = () => v.removeAttribute("src"); }
 }
@@ -560,8 +565,8 @@ function stormLines(){
 function dropLine(l){ if(!l.m) return; S.sc.remove(l.m); l.m.material.map.dispose(); l.m.material.dispose(); l.m.geometry.dispose(); l.m = null; }
 function lineMesh(L, i){
   const T = S.T, c = document.createElement("canvas"); c.width = 1024; c.height = 160; const g = c.getContext("2d");
-  let fs = 96; g.font = fs + "px VT323, monospace"; const w = g.measureText(L.s).width; if(w > 960) fs = Math.floor(fs*960/w);
-  g.font = fs + "px VT323, monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = A1; g.shadowBlur = 28; g.fillStyle = "#fff"; g.fillText(L.s, 512, 84); g.fillText(L.s, 512, 84);
+  const FF = x => "italic 500 " + x + "px Poppins, 'Noto Sans Devanagari', Hind, sans-serif"; let fs = 80; g.font = FF(fs); const w = g.measureText(L.s).width; if(w > 960) fs = Math.floor(fs*960/w);
+  g.font = FF(fs); g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = A1; g.shadowBlur = 28; g.fillStyle = "#fff"; g.fillText(L.s, 512, 84); g.fillText(L.s, 512, 84);
   const m = new T.Mesh(new T.PlaneGeometry(9, 9*160/1024), new T.MeshBasicMaterial({map:new T.CanvasTexture(c), transparent:true, depthWrite:false, fog:true})), side = hsh(i) > .5 ? 1 : -1;
   m.scale.setScalar(Math.min(1, 2*8*Math.tan(S.cam.fov*Math.PI/360)*S.cam.aspect*.85/9));
   m.userData = {bx:side*(1.2 + hsh(i+7)*2.6)*Math.min(1, S.cam.aspect), by:(hsh(i+3) - .5)*1.6, ox:0, oy:0};
