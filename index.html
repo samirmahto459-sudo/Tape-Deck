@@ -26,7 +26,7 @@ main{width:100%;max-width:680px;display:grid;gap:18px;justify-items:center}
 .unit{display:none;width:100%}
 .unit.swap{animation:swap .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes swap{from{opacity:0;transform:translateY(34px) scale(.96)}}
-body[data-theme=cass] #u-cass,body[data-theme=bb] #u-bb,body[data-theme=crt] #u-crt,body[data-theme=star] #u-star,body[data-theme=vinyl] #u-vinyl,body[data-theme=term] #u-term,body[data-theme=storm] #u-storm{display:block}
+body[data-theme=cass] #u-cass,body[data-theme=bb] #u-bb,body[data-theme=crt] #u-crt,body[data-theme=star] #u-star,body[data-theme=vinyl] #u-vinyl,body[data-theme=term] #u-term,body[data-theme=storm] #u-storm,body[data-theme=maple] #u-maple{display:block}
 #u-cass{max-width:460px}#u-bb{max-width:680px}.knobs .t-time{white-space:nowrap}#u-crt{max-width:520px}
 .tw{overflow:hidden;white-space:nowrap}
 .tw span{display:inline-block}
@@ -204,6 +204,18 @@ body[data-theme=storm] #msg{margin-top:auto}
 #lyr{font-family:"Poppins","Noto Sans Devanagari","Hind",sans-serif;font-style:italic;font-weight:500}
 #lyr span{font-size:1rem}
 #lyr b{font-size:1.4rem;font-weight:500;line-height:1.3}
+/* MAPLE */
+body[data-theme=maple] #storm,body[data-theme=maple] #flash{display:block}
+body[data-theme=maple] #storm{background:radial-gradient(ellipse at 50% 16%,#ffc766 0%,#d9461a 26%,#5b160a 62%,#1a0604 100%)}
+body[data-theme=maple] #flash{background:#ffb34d}
+body[data-theme=maple]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,#0000 45%,#1a0604cc 125%)}
+body[data-theme=maple] .amb{visibility:hidden}
+body[data-theme=maple] #lyr{display:none}
+body[data-theme=maple] main{min-height:calc(100dvh - 100px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px}
+body[data-theme=maple] #deck{margin-bottom:auto}
+body[data-theme=maple] #msg{margin-top:auto}
+#u-maple{max-width:420px;text-align:center}
+#u-maple .tw{font-size:1.6rem}#u-maple .t-artist{font-size:1.2rem;opacity:.75}#u-maple .t-time{font-size:1.1rem;opacity:.6}
 </style>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -284,6 +296,9 @@ body[data-theme=storm] #msg{margin-top:auto}
     <div class="unit" id="u-storm">
       <div class="stx"><div class="tw"><span class="t-title">Insert tape</span></div><div class="t-artist"></div><div class="t-time"></div></div>
     </div>
+    <div class="unit" id="u-maple">
+      <div class="stx"><div class="tw"><span class="t-title">Insert tape</span></div><div class="t-artist"></div><div class="t-time"></div></div>
+    </div>
     <div class="unit" id="u-star">
       <div class="orb"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rg" cx="60" cy="60" r="56"/><circle class="rp t-ring" cx="60" cy="60" r="56" pathLength="100"/></svg><img class="t-art art0" alt="Album art"></div>
       <div class="stx"><div class="tw"><span class="t-title">Insert tape</span></div><div class="t-artist"></div><div class="t-time"></div></div>
@@ -300,6 +315,7 @@ body[data-theme=storm] #msg{margin-top:auto}
     <button data-t="vinyl" aria-pressed="false">Vinyl</button>
     <button data-t="term" aria-pressed="false">Terminal</button>
     <button data-t="storm" aria-pressed="false">Storm</button>
+    <button data-t="maple" aria-pressed="false">Maple</button>
     <button id="ly" aria-pressed="true">Lyrics</button>
     <button id="nameBtn">Name</button>
     <button id="fs">Fullscreen</button>
@@ -469,7 +485,7 @@ function frame(){
   }
   SPK.forEach(e => e.style.setProperty("--b", beat.toFixed(3)));
   if(document.body.dataset.theme === "star") drawSky(performance.now()/1e3, beat, play);
-  else if(document.body.dataset.theme === "storm") stormTick(performance.now()/1e3, beat, play);
+  else if(["storm","maple"].includes(document.body.dataset.theme)) stormTick(performance.now()/1e3, beat, play);
   EQ.forEach(c => {
     if(!c.offsetParent) return;
     const dpr = (devicePixelRatio || 1) * curK, w = c.clientWidth*dpr, h = c.clientHeight*dpr;
@@ -523,16 +539,21 @@ async function next(){
 /* ---- thunderstorm 3D ---- */
 const SP = 14; let S = null, sOn = false;
 const hsh = i => ((i*2654435761) >>> 0)/4294967296;
-function stormStart(retry){
+function stormStart(mode, retry){
+  mode = mode || "storm";
   if(!window.THREE){
-    if(!retry){ setTimeout(() => { if(document.body.dataset.theme === "storm") stormStart(1); }, 2000); return; }
-    $("msg").textContent = "Storm theme needs internet for 3D. Switched back."; setTheme("cass"); return;
+    if(!retry){ setTimeout(() => { if(document.body.dataset.theme === mode) stormStart(mode, 1); }, 2000); return; }
+    $("msg").textContent = "3D themes need internet. Switched back."; setTheme("cass"); return;
   }
   if(!S) stormInit();
-  sOn = true; stormResize();
+  const mp = mode === "maple";
+  S.mode = mode; S.gS.visible = !mp; S.y0 = mp ? -1.4 : 0; S.rx0 = mp ? .1 : 0;
+  S.fa.setHex(mp ? 0x4a1a0c : 0x070b14); S.fb.setHex(mp ? 0xb85a22 : 0x35507f); S.sc.fog.color.copy(S.fa); S.sc.fog.density = mp ? .032 : .03;
+  if(mp && !S.M) mapleBuild(); if(S.gM) S.gM.visible = mp;
+  S.bolts.forEach(b => S.sc.remove(b.grp)); S.bolts = []; S.ref = null; S.init = 0; sOn = true; stormResize();
   if(document.fonts){ document.fonts.load("italic 500 40px Poppins"); document.fonts.load("italic 500 40px Poppins", "अआकखग"); document.fonts.ready.then(() => { if(S) S.ref = null; }); }
   const v = $("stormvid");
-  if(!v.dataset.tried){ v.dataset.tried = "1"; v.src = "storm.mp4"; v.onloadeddata = () => { v.play().catch(() => {}); document.body.classList.add("hasvid"); }; v.onerror = () => v.removeAttribute("src"); }
+  if(!mp && !v.dataset.tried){ v.dataset.tried = "1"; v.src = "storm.mp4"; v.onloadeddata = () => { v.play().catch(() => {}); document.body.classList.add("hasvid"); }; v.onerror = () => v.removeAttribute("src"); }
 }
 function stormStop(){ sOn = false; }
 function stormResize(){
@@ -543,18 +564,18 @@ function stormInit(){
   const T = THREE, mob = matchMedia("(pointer:coarse)").matches || innerWidth < 700;
   const r = new T.WebGLRenderer({canvas:$("storm"), alpha:true, antialias:false, powerPreference:"high-performance"});
   r.setPixelRatio(Math.min(devicePixelRatio || 1, mob ? 1 : 1.5)); r.setClearColor(0x000000, 0);
-  const sc = new T.Scene(); sc.fog = new T.FogExp2(0x070b14, .03);
+  const sc = new T.Scene(); sc.fog = new T.FogExp2(0x070b14, .03); const gS = new T.Group(); sc.add(gS);
   const cam = new T.PerspectiveCamera(65, 1, .1, 220);
   const mk = (n, f) => { const c = document.createElement("canvas"); c.width = c.height = n; f(c.getContext("2d"), n); return new T.CanvasTexture(c); };
   const cloudTex = mk(256, (g, n) => { for(let i = 0; i < 14; i++){ const x = n*(.2 + .6*Math.random()), y = n*(.3 + .4*Math.random()), rr = n*(.15 + .2*Math.random()), q = g.createRadialGradient(x,y,0,x,y,rr); q.addColorStop(0,"rgba(255,255,255,.35)"); q.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0,0,n,n); } });
   const glowTex = mk(128, (g, n) => { const q = g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); q.addColorStop(0,"rgba(255,255,255,1)"); q.addColorStop(.3,"rgba(160,190,255,.35)"); q.addColorStop(1,"rgba(120,160,255,0)"); g.fillStyle = q; g.fillRect(0,0,n,n); });
-  const clouds = Array.from({length: mob ? 14 : 28}, () => { const s = new T.Sprite(new T.SpriteMaterial({map:cloudTex, color:0x0e1627, transparent:true, opacity:.55, depthWrite:false, fog:false})); s.scale.set(60 + Math.random()*50, 30 + Math.random()*20, 1); s.position.set((Math.random()-.5)*110, 12 + Math.random()*12, -Math.random()*110); sc.add(s); return s; });
+  const clouds = Array.from({length: mob ? 14 : 28}, () => { const s = new T.Sprite(new T.SpriteMaterial({map:cloudTex, color:0x0e1627, transparent:true, opacity:.55, depthWrite:false, fog:false})); s.scale.set(60 + Math.random()*50, 30 + Math.random()*20, 1); s.position.set((Math.random()-.5)*110, 12 + Math.random()*12, -Math.random()*110); gS.add(s); return s; });
   const N = mob ? 600 : 1600, rp = new Float32Array(N*6), drops = Array.from({length:N}, () => ({x:(Math.random()-.5)*50, y:Math.random()*30 - 8, z:-Math.random()*60, v:22 + Math.random()*14}));
   const rg = new T.BufferGeometry(); rg.setAttribute("position", new T.BufferAttribute(rp, 3));
-  const rain = new T.LineSegments(rg, new T.LineBasicMaterial({color:0x9db8e8, transparent:true, opacity:.32, fog:true})); rain.frustumCulled = false; sc.add(rain);
-  S = {T, r, sc, cam, clouds, drops, rp, rg, glowTex, bolts:[], lines:[], fl:0, next:0, last:0, lastT:0, mx:0, my:0, cx:0, cy:0, camZ:0, init:0, ref:null, track:null, nm:"", tmp:new T.Vector3(),
+  const rain = new T.LineSegments(rg, new T.LineBasicMaterial({color:0x9db8e8, transparent:true, opacity:.32, fog:true})); rain.frustumCulled = false; gS.add(rain);
+  S = {T, r, sc, cam, gS, clouds, y0:0, rx0:0, wind:0, mvx:0, mode:"storm", fa:new T.Color(0x070b14), fb:new T.Color(0x35507f), M:null, gM:null, drops, rp, rg, glowTex, bolts:[], lines:[], fl:0, next:0, last:0, lastT:0, mx:0, my:0, cx:0, cy:0, camZ:0, init:0, ref:null, track:null, nm:"", tmp:new T.Vector3(),
        dark:new T.Color(0x070b14), lit:new T.Color(0x35507f), cd:new T.Color(0x0e1627), cl:new T.Color(0x6f94d6), flEl:$("flash"), rm:matchMedia("(prefers-reduced-motion:reduce)").matches};
-  addEventListener("pointermove", e => { S.mx = e.clientX/innerWidth*2 - 1; S.my = -(e.clientY/innerHeight*2 - 1); });
+  addEventListener("pointermove", e => { const nx = e.clientX/innerWidth*2 - 1; S.mvx = Math.max(-.5, Math.min(.5, S.mvx + nx - S.mx)); S.mx = nx; S.my = -(e.clientY/innerHeight*2 - 1); });
   addEventListener("pointerdown", e => { if(sOn && !e.target.closest("button,input")) strike(S.mx, S.my); });
 }
 function stormLines(){
@@ -566,14 +587,14 @@ function dropLine(l){ if(!l.m) return; S.sc.remove(l.m); l.m.material.map.dispos
 function lineMesh(L, i){
   const T = S.T, c = document.createElement("canvas"); c.width = 1024; c.height = 160; const g = c.getContext("2d");
   const FF = x => "italic 500 " + x + "px Poppins, 'Noto Sans Devanagari', Hind, sans-serif"; let fs = 80; g.font = FF(fs); const w = g.measureText(L.s).width; if(w > 960) fs = Math.floor(fs*960/w);
-  g.font = FF(fs); g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = A1; g.shadowBlur = 28; g.fillStyle = "#fff"; g.fillText(L.s, 512, 84); g.fillText(L.s, 512, 84);
+  g.font = FF(fs); g.textAlign = "center"; g.textBaseline = "middle"; const mp = S.mode === "maple"; g.shadowColor = mp ? "#2a0600" : A1; g.shadowBlur = mp ? 22 : 28; g.fillStyle = "#fff"; g.fillText(L.s, 512, 84); g.fillText(L.s, 512, 84);
   const m = new T.Mesh(new T.PlaneGeometry(9, 9*160/1024), new T.MeshBasicMaterial({map:new T.CanvasTexture(c), transparent:true, depthWrite:false, fog:true})), side = hsh(i) > .5 ? 1 : -1;
   m.scale.setScalar(Math.min(1, 2*8*Math.tan(S.cam.fov*Math.PI/360)*S.cam.aspect*.85/9));
   m.userData = {bx:side*(1.2 + hsh(i+7)*2.6)*Math.min(1, S.cam.aspect), by:(hsh(i+3) - .5)*1.6, ox:0, oy:0};
   m.position.set(m.userData.bx, m.userData.by, -i*SP); m.rotation.y = -side*.12; S.sc.add(m); return m;
 }
 function strike(nx, ny){
-  if(!S) return; const T = S.T, cam = S.cam; let x, z;
+  if(!S) return; if(S.mode === "maple") return gust(nx, ny); const T = S.T, cam = S.cam; let x, z;
   if(nx === undefined){ x = cam.position.x + (Math.random()-.5)*60; z = S.camZ - 16 - Math.random()*60; }
   else { const v = new T.Vector3(nx, ny, .5).unproject(cam).sub(cam.position).normalize(), k = 32/Math.max(.2, -v.z); x = cam.position.x + v.x*k; z = cam.position.z + v.z*k; }
   const mat = new T.LineBasicMaterial({color:0xdce9ff, transparent:true, blending:T.AdditiveBlending, fog:false, depthWrite:false}), grp = new T.Group();
@@ -597,9 +618,9 @@ function stormTick(t, beat, play){
   if(!S.init){ S.camZ = tz; S.init = 1; }
   S.camZ += (tz - S.camZ)*Math.min(1, dt*5);
   S.cx += (S.mx - S.cx)*Math.min(1, dt*4); S.cy += (S.my - S.cy)*Math.min(1, dt*4);
-  const sh = S.rm ? 0 : .012 + S.fl*.05;
-  cam.position.set(S.cx*.9 + Math.sin(t*.3)*.25 + (Math.random()-.5)*sh, S.cy*.4 + (Math.random()-.5)*sh, S.camZ);
-  cam.rotation.set(S.cy*.12, -S.cx*.25, Math.sin(t*.2)*.01);
+  const sh = S.rm ? 0 : .012 + S.fl*.05; S.mvx *= .9;
+  cam.position.set(S.cx*.9 + Math.sin(t*.3)*.25 + (Math.random()-.5)*sh, S.cy*.4 + S.y0 + (Math.random()-.5)*sh, S.camZ);
+  cam.rotation.set(S.cy*.12 + S.rx0, -S.cx*.25, Math.sin(t*.2)*.01);
   const lo = Math.max(0, i - 2), hi = Math.min(n - 1, i + 9);
   for(let k = 0; k < n; k++){
     const l = L[k]; if(k < lo || k > hi){ dropLine(l); continue; }
@@ -612,7 +633,7 @@ function stormTick(t, beat, play){
     if(S.tmp.z < 1){ const dx = S.tmp.x - S.mx, dy = S.tmp.y - S.my, dd = Math.hypot(dx, dy); if(dd < .5){ const f = 1 - dd/.5; tx = dx/(dd + .01)*f*1.2; ty = dy/(dd + .01)*f*1.2; } }
     u.ox += (tx - u.ox)*.12; u.oy += (ty - u.oy)*.12; m.position.x = u.bx + u.ox; m.position.y = u.by + u.oy;
   }
-  S.clouds.forEach(c => { if(c.position.z > S.camZ + 20 || c.position.z < S.camZ - 140){ c.position.z = S.camZ - 40 - Math.random()*90; c.position.x = (Math.random()-.5)*110; } c.material.color.copy(S.cd).lerp(S.cl, Math.min(1, S.fl)); });
+  if(S.mode === "storm") S.clouds.forEach(c => { if(c.position.z > S.camZ + 20 || c.position.z < S.camZ - 140){ c.position.z = S.camZ - 40 - Math.random()*90; c.position.x = (Math.random()-.5)*110; } c.material.color.copy(S.cd).lerp(S.cl, Math.min(1, S.fl)); });
   let mf = 0;
   S.bolts = S.bolts.filter(b => {
     const a = (S.lastT - b.born)/b.life;
@@ -620,13 +641,79 @@ function stormTick(t, beat, play){
     const f = (a < .12 || (a > .2 && a < .3)) ? 1 : Math.max(0, 1 - a)*.6; b.mat.opacity = f; b.sp.material.opacity = f*.5; mf = Math.max(mf, f); return true;
   });
   S.fl = Math.max(S.fl*Math.pow(.015, dt), mf*.9);
-  if(t > S.next){ strike(); S.next = t + 2.2 + Math.random()*5.5; }
+  if(S.mode !== "storm"){} else if(t > S.next){ strike(); S.next = t + 2.2 + Math.random()*5.5; }
   else if(play && beat > .97 && t - S.last > 2.4 && Math.random() < .2) strike();
-  sc.fog.color.copy(S.dark).lerp(S.lit, Math.min(1, S.fl*.7)); S.flEl.style.opacity = (S.fl*.12).toFixed(3);
+  sc.fog.color.copy(S.fa).lerp(S.fb, Math.min(1, S.fl*.7)); S.flEl.style.opacity = (S.fl*(S.mode === "storm" ? .12 : .2)).toFixed(3);
   const {drops, rp, rg} = S; let k = 0;
-  for(const d of drops){ d.y -= d.v*dt; if(d.y < -8){ d.y = 22; d.x = (Math.random()-.5)*50; } if(d.z > S.camZ + 4) d.z -= 64; else if(d.z < S.camZ - 60) d.z += 64;
+  if(S.mode === "maple") mapleStep(t, dt, beat);
+  else for(const d of drops){ d.y -= d.v*dt; if(d.y < -8){ d.y = 22; d.x = (Math.random()-.5)*50; } if(d.z > S.camZ + 4) d.z -= 64; else if(d.z < S.camZ - 60) d.z += 64;
     rp[k++] = d.x; rp[k++] = d.y; rp[k++] = d.z; rp[k++] = d.x + .04; rp[k++] = d.y - .9; rp[k++] = d.z + .08; }
   rg.attributes.position.needsUpdate = true; S.r.render(sc, cam);
+}
+
+/* ---- maple grove (3D) ---- */
+function mapleBuild(){
+  const T = THREE, mob = matchMedia("(pointer:coarse)").matches || innerWidth < 700, g = new T.Group(); S.gM = g; S.sc.add(g);
+  const mk = (n, f) => { const c = document.createElement("canvas"); c.width = c.height = n; f(c.getContext("2d"), n); return new T.CanvasTexture(c); };
+  const leafTex = mk(64, (c, n) => { c.fillStyle = "#fff"; c.beginPath(); for(let k = 0; k < 20; k++){ const a = k*Math.PI/10 - Math.PI/2, rr = k%4 === 0 ? 29 : k%4 === 2 ? 11 : 19; c.lineTo(n/2 + Math.cos(a)*rr, n/2 + Math.sin(a)*rr); } c.closePath(); c.fill(); c.fillRect(n/2 - 1, n/2, 2, 26); });
+  const sunTex = mk(256, (c, n) => { const q = c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); q.addColorStop(0,"rgba(255,250,225,1)"); q.addColorStop(.12,"rgba(255,220,140,.8)"); q.addColorStop(.4,"rgba(255,150,60,.25)"); q.addColorStop(1,"rgba(255,120,40,0)"); c.fillStyle = q; c.fillRect(0,0,n,n); c.strokeStyle = "rgba(255,240,200,.7)"; c.lineWidth = 2; for(let k = 0; k < 8; k++){ const a = k*Math.PI/4 + .2; c.beginPath(); c.moveTo(n/2,n/2); c.lineTo(n/2 + Math.cos(a)*n/2, n/2 + Math.sin(a)*n/2); c.stroke(); } });
+  const rayTex = mk(64, (c, n) => { const q = c.createLinearGradient(0,0,0,n); q.addColorStop(0,"rgba(255,220,150,.9)"); q.addColorStop(1,"rgba(255,160,60,0)"); c.fillStyle = q; c.fillRect(n*.3, 0, n*.4, n); });
+  const mossTex = mk(256, (c, n) => { c.fillStyle = "#2b4a18"; c.fillRect(0,0,n,n); for(let i = 0; i < 900; i++){ c.fillStyle = `hsla(${90 + Math.random()*30},${40 + Math.random()*30}%,${18 + Math.random()*20}%,.5)`; c.fillRect(Math.random()*n, Math.random()*n, 2 + Math.random()*4, 2 + Math.random()*4); } for(let i = 0; i < 60; i++){ c.fillStyle = `hsl(${8 + Math.random()*30},85%,${40 + Math.random()*15}%)`; c.fillRect(Math.random()*n, Math.random()*n, 4, 3); } });
+  mossTex.wrapS = mossTex.wrapT = T.RepeatWrapping; mossTex.repeat.set(26, 26);
+  const ground = new T.Mesh(new T.PlaneGeometry(320, 320), new T.MeshBasicMaterial({map:mossTex, fog:true})); ground.rotation.x = -Math.PI/2; ground.position.y = -4.5; g.add(ground);
+  const sun = new T.Sprite(new T.SpriteMaterial({map:sunTex, blending:T.AdditiveBlending, transparent:true, depthWrite:false, fog:false})); sun.scale.set(30, 30, 1); g.add(sun);
+  const rays = Array.from({length:4}, (_, k) => { const m = new T.Mesh(new T.PlaneGeometry(3 + k, 34), new T.MeshBasicMaterial({map:rayTex, blending:T.AdditiveBlending, transparent:true, depthWrite:false, fog:false, opacity:.1, side:T.DoubleSide})); g.add(m); return m; });
+  const TN = mob ? 6 : 8, GAP = 18, trees = [], bark = new T.MeshBasicMaterial({color:0x1d120d, fog:true});
+  const lm = new T.PointsMaterial({size:.85, map:leafTex, vertexColors:true, alphaTest:.4, fog:true, sizeAttenuation:true});
+  const pal = [0xc8180c, 0xe8381a, 0xff5a1c, 0xff8a28, 0xd62a10, 0xffb03a], c3 = new T.Color();
+  for(let k = 0; k < TN; k++){
+    const tg = new T.Group(), rnd = j => hsh(k*131 + j), pos = [], col = [], per = mob ? 140 : 320;
+    const put = v => { pos.push(v.x, v.y, v.z); c3.setHex(pal[Math.floor(Math.random()*pal.length)]).multiplyScalar(.75 + Math.random()*.5); col.push(c3.r, c3.g, c3.b); };
+    tg.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0,-4.6,0), new T.Vector3(.7,-2.2,.2), new T.Vector3(-.4,.6,-.2), new T.Vector3(.5,3.2,.1), new T.Vector3(0,5.2,0)]), 12, .45, 6), bark));
+    for(let b = 0; b < 7; b++){
+      const sy = 1.2 + rnd(b)*3.4, ang = Math.PI*(.55 + rnd(b + 20)*.9), dx = Math.cos(ang), dz = Math.sin(ang)*.8;
+      const cv = new T.CatmullRomCurve3([new T.Vector3(.2, sy, 0), new T.Vector3(.2 + dx*2, sy + 1.2, dz*2), new T.Vector3(.2 + dx*4.6, sy + 2.4 + rnd(b + 40), dz*4.6), new T.Vector3(.2 + dx*7, sy + 3 + rnd(b + 60)*1.5, dz*7)]);
+      tg.add(new T.Mesh(new T.TubeGeometry(cv, 10, .12, 5), bark));
+      for(let i = 0; i < per; i++){ const p = cv.getPoint(.35 + Math.random()*.65); put(new T.Vector3(p.x + (Math.random()-.5)*4.8, p.y + (Math.random()-.5)*3.6, p.z + (Math.random()-.5)*4.8)); }
+    }
+    for(let i = 0; i < (mob ? 180 : 520); i++) put(new T.Vector3(-3 + (Math.random()-.5)*9, 6.5 + Math.random()*3.5, (Math.random()-.5)*8));
+    const gm = new T.BufferGeometry(); gm.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); gm.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+    tg.add(new T.Points(gm, lm)); g.add(tg); trees.push({g:tg, k});
+  }
+  const LN = mob ? 260 : 520, lp = new Float32Array(LN*3), lc = new Float32Array(LN*3), lv = Array.from({length:LN}, () => ({vx:0, vy:0, vz:0, vb:.7 + Math.random()*.9, ph:Math.random()*6.3, s:.6 + Math.random()}));
+  for(let i = 0; i < LN; i++){ c3.setHex(pal[Math.floor(Math.random()*pal.length)]).multiplyScalar(.9 + Math.random()*.4); lc.set([c3.r, c3.g, c3.b], i*3); }
+  const lg = new T.BufferGeometry(); lg.setAttribute("position", new T.BufferAttribute(lp, 3)); lg.setAttribute("color", new T.BufferAttribute(lc, 3));
+  const leaves = new T.Points(lg, new T.PointsMaterial({size:.5, map:leafTex, vertexColors:true, alphaTest:.4, fog:true, sizeAttenuation:true})); leaves.frustumCulled = false; g.add(leaves);
+  S.M = {sun, rays, ground, mossTex, trees, TN, GAP, lp, lg, lv, LN, init:0};
+}
+function mapleStep(t, dt, beat){
+  const M = S.M, cz = S.camZ, cx = S.cam.position.x, P = M.TN*M.GAP;
+  S.wind += (S.mvx*14 - S.wind)*Math.min(1, dt*2.5);
+  if(beat > .97) S.fl = Math.max(S.fl, .25);
+  M.ground.position.z = cz; M.mossTex.offset.y = -cz/320*26;
+  M.trees.forEach(tr => {
+    const a = -tr.k*M.GAP, m = Math.floor((cz + 14 - a)/P), side = hsh(tr.k*7 + m*13) > .5 ? 1 : -1;
+    tr.g.position.set(side*(4 + hsh(tr.k*5 + m*3)*4), 0, a + P*m); tr.g.scale.x = side; tr.g.rotation.y = (hsh(tr.k + m*17) - .5)*.6;
+  });
+  M.sun.position.set(cx*.4, 11 + Math.sin(t*.2), cz - 70); M.sun.material.opacity = Math.min(1, .85 + .15*Math.sin(t*.9) + S.fl*.2); M.sun.scale.setScalar(30 + S.fl*8);
+  M.rays.forEach((m, k) => { m.position.set(M.sun.position.x + (k - 1.5)*5, 11 - 17, cz - 70); m.rotation.z = (k - 1.5)*.12; m.material.opacity = .07 + .05*Math.sin(t*.5 + k*1.7) + S.fl*.08; });
+  const {lp, lv} = M;
+  for(let i = 0; i < M.LN; i++){
+    const v = lv[i], j = i*3;
+    if(!M.init || lp[j+1] < -4.4 || lp[j+2] > cz + 6 || lp[j+2] < cz - 48 || Math.abs(lp[j] - cx) > 18){ lp[j] = cx + (Math.random()-.5)*30; lp[j+1] = M.init ? 12 + Math.random()*4 : -4 + Math.random()*16; lp[j+2] = cz - Math.random()*44; v.vx = v.vz = 0; v.vy = -v.vb; }
+    v.ph += dt*(1.5 + v.s); v.vy += (-v.vb - v.vy)*Math.min(1, dt*1.2);
+    lp[j] += (Math.sin(v.ph)*.9*v.s + S.wind + v.vx)*dt; lp[j+1] += v.vy*dt; lp[j+2] += (Math.cos(v.ph*.7)*.5 + v.vz)*dt; v.vx *= .98; v.vz *= .98;
+  }
+  M.init = 1; M.lg.attributes.position.needsUpdate = true;
+}
+function gust(nx, ny){
+  if(!S || !S.M) return; const M = S.M, v3 = S.tmp;
+  for(let i = 0; i < M.LN; i++){
+    v3.set(M.lp[i*3], M.lp[i*3+1], M.lp[i*3+2]).project(S.cam); if(v3.z > 1) continue;
+    const dx = v3.x - nx, dy = v3.y - ny, d = Math.hypot(dx, dy);
+    if(d < .5){ const f = 1 - d/.5, l = M.lv[i]; l.vx += dx/(d + .05)*f*6; l.vy += 3.5*f; l.vz -= 1.5*f; }
+  }
+  S.fl = Math.max(S.fl, .6);
 }
 
 /* ---- synced lyrics (LRCLIB) ---- */
@@ -661,7 +748,7 @@ function setTheme(n){
   document.body.dataset.theme = n; LS.set("theme", n);
   $$("[data-t]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === n)));
   setTitle(curTitle); fit();
-  if(n === "storm") stormStart(); else stormStop();
+  if(n === "storm" || n === "maple") stormStart(n); else stormStop();
 }
 let idleT;
 function wake(){ document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(()=>document.body.classList.add("idle"), 4000); }
@@ -681,7 +768,7 @@ async function init(){
   $("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen || (()=>{})).call(document.documentElement);
   document.addEventListener("keydown", e => {
     if(e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if(e.key==="t"){ const o=["cass","bb","crt","star","vinyl","term","storm"]; setTheme(o[(o.indexOf(document.body.dataset.theme)+1)%7]); }
+    if(e.key==="t"){ const o=["cass","bb","crt","star","vinyl","term","storm","maple"]; setTheme(o[(o.indexOf(document.body.dataset.theme)+1)%8]); }
     if(e.key==="l") toggleLyrics();
     if(e.key==="n") next();
     if(e.key==="p") $("pv").click();
